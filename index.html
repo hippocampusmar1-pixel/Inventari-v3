@@ -1,0 +1,1544 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1A6BFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Inventarios</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0A1020;--card:#101A30;--field:#0B1426;--line:#22314F;--ink:#EAF0FF;--lab:#8FB6FF;--mute:#8A98B5;--blue:#1A6BFF;--danger:#FF7A7A;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.4 system-ui,Roboto,sans-serif;background:radial-gradient(120% 50% at 50% 0,#16264A 0,var(--bg) 65%);padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+h1{margin:4px 4px 16px;font-size:30px;display:flex;gap:10px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+label{display:block;margin:14px 4px 6px;color:var(--lab);font-size:15px}
+label.first{margin-top:0}
+input{width:100%;height:56px;background:var(--field);border:1px solid var(--line);border-radius:16px;color:var(--ink);padding:0 16px;font-size:19px}
+input::placeholder{color:#AEBBD4}
+input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.row{display:flex;gap:10px}
+.row input{flex:1;min-width:0}
+.cam{width:64px;flex:none;border:0;border-radius:16px;background:var(--blue);font-size:26px}
+.primary{width:100%;height:56px;margin-top:16px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:19px;font-weight:600}
+#reader,#ccReader{margin-top:12px;border-radius:16px;overflow:hidden;background:#000}
+#reader[hidden],#ccReader[hidden]{display:none}
+#msg{min-height:20px;margin:10px 4px 0;color:var(--mute);font-size:14px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.head span{color:var(--lab);font-size:15px}
+.pill{height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:15px;font-weight:600}
+.item{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.nm{flex:1;min-width:0}
+.nm b{display:block;overflow-wrap:anywhere}
+.nm small{color:var(--lab);font-size:14px;word-break:break-all}
+.step{display:flex;align-items:center;gap:6px}
+.pm{display:grid;gap:6px}
+.step button{width:52px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:22px;line-height:1}
+.step input{width:60px;height:52px;padding:0;text-align:center;border:0;background:transparent;font-size:26px;font-weight:600}
+.del{background:none;border:0;font-size:22px;padding:6px}
+.empty{margin:18px 0 6px;text-align:center;color:var(--mute)}
+dialog{width:calc(100% - 32px);max-width:420px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{margin:0 0 4px;font-size:21px;overflow-wrap:anywhere}
+dialog p{margin:0;color:var(--lab);font-size:15px;word-break:break-all}
+dialog .row{margin-top:16px}
+dialog .row .primary{margin-top:0;width:auto;flex:1}
+dialog .row .pill{height:56px;border-radius:16px;padding:0 18px}
+.import{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin-bottom:14px;padding:14px 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink)}
+.import span{font-size:28px}
+.import b{display:block;font-size:17px}
+.import small{color:var(--lab);font-size:14px}
+.head{flex-wrap:wrap}
+#imp,#gm,#bk,#cc,#sy{max-height:calc(100dvh - 24px);overflow:auto}
+#imp .row{margin-top:14px}
+.irow{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.irow input[type=checkbox]{width:24px;height:24px;margin-top:10px;padding:0;accent-color:var(--blue)}
+.irow .f{display:grid;gap:6px}
+.irow .f input{height:44px;font-size:16px}
+.irow small{color:var(--mute)}
+.nm b{cursor:pointer}
+textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:16px;color:var(--ink);padding:12px 16px;font-size:16px;line-height:1.4;font-family:inherit;resize:vertical}
+textarea::placeholder{color:#AEBBD4}
+.wide{width:100%;margin-top:10px;height:48px;border-radius:16px}
+dialog .foot{position:sticky;bottom:-18px;padding:12px 0 0;background:var(--card)}
+select{font-family:inherit}
+.fld{width:100%;height:56px;background:var(--field);border:1px solid var(--line);border-radius:16px;color:var(--ink);padding:0 12px;font-size:17px}
+.fld.sm{height:48px;margin-bottom:10px}
+.row select{flex:1;min-width:0}
+.sq{width:64px;flex:none;border:1px solid var(--line);border-radius:16px;background:var(--field);color:var(--ink);font-size:24px}
+.gsel{display:block;max-width:100%;margin-top:6px;height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:var(--field);color:var(--lab);font-size:13px}
+.irow .f select{height:44px;margin:0;font-size:16px}
+.grow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.gi{flex:1;min-width:0}
+.gi input{height:44px;font-size:17px}
+.gi small{color:var(--mute)}
+.f2{display:grid;grid-template-columns:1fr 64px 78px;gap:6px}
+.nm small.sys{display:inline;font-weight:600;cursor:pointer}
+.sl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:6px}
+.nm small.pr{color:var(--mute);cursor:pointer;font-size:13px}
+.nm small.sys.ok{color:#5BD98A}
+.nm small.sys.bad{color:var(--danger)}
+.nm small.sys.warn{color:#FFC857}
+.sysline{margin:0 2px 10px;font-size:14px;color:var(--lab)}
+.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;padding:4px}
+.nm small.cd{cursor:pointer}
+.cloud{margin-left:auto;background:none;border:0;color:var(--lab);font-size:13px;font-weight:500}
+.addc{padding:10px 12px}
+.addc label{margin:6px 4px 2px;font-size:12px}
+.addc label.first{margin-top:0}
+.addc .row{gap:6px;align-items:center}
+.addc input,.addc .fld{height:24px;border-radius:8px;font-size:13px;padding:0 8px}
+.addc .cam,.addc .sq{width:24px;height:24px;padding:0;border-radius:8px;font-size:13px}
+.addc .cam{width:56px;height:56px;border-radius:14px;font-size:28px}
+.addc .primary{height:38px;margin-top:10px;border-radius:10px;font-size:15px}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;height:44px;border-radius:12px;border:1px solid transparent;background:none;color:var(--mute);font-size:15px;font-weight:500}
+.tabs button.on{background:var(--card);border-color:var(--line);color:var(--ink)}
+.bdg{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#5A1E24;color:#FFB4B4;font-size:12px;line-height:20px;margin-left:4px}
+.tgl{flex:1;height:56px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font-size:16px;font-weight:600}
+.addc input[type=date]{height:32px}
+.info{min-height:20px;margin:8px 4px 0;color:var(--mute);font-size:14px}
+.mets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.met{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;color:var(--ink)}
+.met.on{border-color:var(--blue)}
+.met small{display:block;color:var(--mute);font-size:12px}
+.met b{font-size:22px;font-weight:600}
+.r{color:#FF8A80}.a{color:#FFC857}.g{color:#5BD98A}
+.lot{padding:10px 0;border-top:1px solid var(--line)}
+.lot .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.lot b{display:block;font-size:15px}
+.lot small{color:var(--mute);font-size:12px}
+.st{font-size:12px;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.st.r{background:#4A1D22;color:#FFB4B4}.st.a{background:#4A3A12;color:#FFD98A}.st.g{background:#16391F;color:#8EE3A6}
+.lot .acts{display:flex;gap:8px;margin-top:8px}
+.lot .acts button{height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:13px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+<h1><span>📦</span> Inventario <button class="cloud" id="syBadge" hidden></button></h1>
+
+<div class="tabs"><button id="tabInv" class="on">Inventario</button><button id="tabCad">Caducidades <span class="bdg" id="cadBadge" hidden></span></button></div>
+
+<div id="viewInv">
+<button class="import" id="impBtn"><span>📷</span><div><b>Importar desde foto o lista</b><small>Agrega productos en 0, busca descripciones y carga el sistema</small></div></button>
+
+<section class="card addc" id="addCard">
+  <div class="row">
+    <button class="cam" id="camBtn" aria-label="Escanear con la cámara">📷</button>
+    <button class="tgl" id="addToggle" aria-expanded="false"><span>Nuevo producto</span><span id="addArrow">▾</span></button>
+  </div>
+  <div id="reader" hidden></div>
+  <div id="addBody" hidden>
+  <label class="first" for="code">Código de barras</label>
+  <div class="row">
+    <input id="code" placeholder="Escanea o escribe el código" autocomplete="off" enterkeyhint="next">
+  </div>
+  <label for="desc">Descripción</label>
+  <input id="desc" placeholder="Nombre del producto" autocomplete="off">
+  <label for="grp">Grupo</label>
+  <div class="row">
+    <select id="grp" class="fld"></select>
+    <button class="sq" id="gmBtn" aria-label="Editar grupos">⚙️</button>
+  </div>
+  <label for="qty">Cantidad</label>
+  <input id="qty" type="number" inputmode="numeric" placeholder="Escribe la cantidad">
+  <button class="primary" id="addBtn">Agregar al inventario</button>
+  </div>
+  <div id="msg"></div>
+</section>
+
+<section class="card">
+  <div class="head">
+    <span id="sum"></span>
+    <div><button class="pill" id="expBtn">Exportar</button> <button class="pill" id="clearBtn">Poner en 0</button></div>
+  </div>
+  <div id="sysSum" class="sysline" hidden><span id="sysTxt"></span> <button class="lnk" id="sysClear">Quitar sistema</button></div>
+  <select id="fgrp" class="fld sm" aria-label="Filtrar por grupo"></select>
+  <select id="fdif" class="fld sm" aria-label="Filtrar por diferencia con el sistema" hidden>
+    <option value="">Todo el conteo</option>
+    <option value="dif">Con diferencia</option>
+    <option value="falt">Faltantes (contado menor al sistema)</option>
+    <option value="sob">Sobrantes (contado mayor al sistema)</option>
+    <option value="ok">Cuadran con el sistema</option>
+    <option value="nosys">Sin dato de sistema</option>
+  </select>
+  <input id="q" type="search" placeholder="Buscar por código o descripción">
+  <div id="list"></div>
+</section>
+
+</div>
+
+<div id="viewCad" hidden>
+  <div class="mets" id="cadMetrics"></div>
+  <section class="card addc" id="cadAdd">
+    <div class="row">
+      <button class="cam" id="cadCam" aria-label="Escanear con la cámara">📷</button>
+      <button class="tgl" id="cadToggle" aria-expanded="false"><span>Agregar caducidad</span><span id="cadArrow">▾</span></button>
+    </div>
+    <div id="cadReader" hidden></div>
+    <div id="cadBody" hidden>
+      <label class="first" for="cadCode">Código de barras</label>
+      <div class="row"><input id="cadCode" placeholder="Escanea o escribe el código" autocomplete="off"></div>
+      <label for="cadDesc">Descripción</label>
+      <input id="cadDesc" placeholder="Nombre del producto" autocomplete="off">
+      <label for="cadGrp">Grupo</label>
+      <select id="cadGrp" class="fld"></select>
+      <label for="cadDate">Caduca el</label>
+      <input id="cadDate" type="date">
+      <label for="cadQty">Piezas (opcional)</label>
+      <input id="cadQty" type="number" inputmode="numeric" placeholder="Cuántas piezas">
+      <button class="primary" id="cadAddBtn">Agregar caducidad</button>
+    </div>
+    <div class="info" id="cadInfo"></div>
+  </section>
+  <section class="card">
+    <div class="head"><span id="cadSum"></span><button class="pill" id="cadIcs">Calendario</button></div>
+    <select id="cadFg" class="fld sm" aria-label="Filtrar por grupo"></select>
+    <div id="cadList"></div>
+  </section>
+</div>
+
+<dialog id="cd">
+  <h2 id="cdName"></h2>
+  <label for="cdDate">Caduca el</label>
+  <input id="cdDate" type="date">
+  <label for="cdQty">Piezas (opcional)</label>
+  <input id="cdQty" type="number" inputmode="numeric">
+  <div class="row foot">
+    <button class="pill" id="cdNo" style="flex:1">Cancelar</button>
+    <button class="primary" id="cdOk">Guardar</button>
+  </div>
+</dialog>
+
+<dialog id="sy">
+  <h2>Sincronizar teléfonos</h2>
+  <p id="syInfo"></p>
+  <div id="syOff">
+    <label for="syCfg">Datos de Firebase o enlace del otro teléfono</label>
+    <textarea id="syCfg" rows="5" placeholder="Pega aquí el bloque firebaseConfig o el enlace que empieza con INVSYNC:"></textarea>
+    <label for="syName">Nombre del inventario (si pegaste los datos de Firebase)</label>
+    <input id="syName" placeholder="ej. tienda-norte-4827" autocomplete="off">
+    <button class="primary" id="syOn">Activar sincronización</button>
+    <button class="pill wide" id="syRules">Copiar reglas de Firebase</button>
+  </div>
+  <div id="syOnBox" hidden>
+    <button class="primary" id="syLink">Copiar enlace para el otro teléfono</button>
+    <button class="pill wide" id="syStop">Desactivar en este teléfono</button>
+  </div>
+  <div class="row foot"><button class="pill" id="syNo" style="flex:1">Cerrar</button></div>
+</dialog>
+
+<dialog id="cc">
+  <h2>Códigos de barras</h2>
+  <p id="ccInfo"></p>
+  <div id="ccList"></div>
+  <select id="ccMode" class="fld sm" aria-label="Qué hacer con el código nuevo">
+    <option value="add">Agregar otro código al producto</option>
+    <option value="replace">Reemplazar el código principal</option>
+  </select>
+  <div id="ccReader" hidden></div>
+  <label for="ccCode">Escanea o escribe el código</label>
+  <input id="ccCode" placeholder="Código de barras" autocomplete="off">
+  <div class="row foot">
+    <button class="pill" id="ccNo" style="flex:1">Cerrar</button>
+    <button class="primary" id="ccOk">Guardar</button>
+  </div>
+</dialog>
+
+<dialog id="gm">
+  <h2>Grupos</h2>
+  <p id="gmInfo"></p>
+  <div id="gmList"></div>
+  <div class="row"><input id="gmNew" placeholder="Nuevo grupo" autocomplete="off"><button class="pill" id="gmAdd">Añadir</button></div>
+  <button class="pill wide" id="gmAuto">Sugerir grupo a productos sin grupo</button>
+  <div class="row foot"><button class="pill" id="gmNo" style="flex:1">Cerrar</button></div>
+</dialog>
+
+<dialog id="bk">
+  <h2>Exportar y respaldo</h2>
+  <p>Para abrir el conteo en Excel o enviarlo.</p>
+  <button class="pill wide" id="bkCsv">Descargar CSV (abre en Excel)</button>
+  <button class="pill wide" id="bkShare" hidden>Compartir CSV (WhatsApp, correo…)</button>
+  <button class="pill wide" id="bkCopy">Copiar CSV</button>
+  <p style="margin-top:20px">Respaldo de todos tus productos y cantidades:</p>
+  <button class="pill wide" id="bkSave">Descargar respaldo</button>
+  <button class="pill wide" id="bkLoad">Restaurar respaldo…</button>
+  <button class="pill wide" id="bkSync">Sincronizar con otro teléfono…</button>
+  <input type="file" id="fBk" accept=".json,application/json" hidden>
+  <div class="row"><button class="pill" id="bkNo" style="flex:1">Cerrar</button></div>
+</dialog>
+
+<dialog id="imp">
+  <h2>Importar productos</h2>
+  <p id="impInfo"></p>
+  <div id="impIn">
+    <div class="row" id="impPick">
+      <button class="primary" id="impCam">Tomar foto</button>
+      <button class="pill" id="impGal">Galería (varias)</button>
+    </div>
+    <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fGal" accept="image/*" multiple hidden>
+    <button class="pill wide" id="impAI">Copiar instrucciones para Claude o ChatGPT</button>
+    <label for="impTxt">O pega una lista (código, descripción, existencia y precio)</label>
+    <textarea id="impTxt" rows="5" placeholder="7501055300570, Coca Cola 600 ml, 24, 15.50&#10;7501000111206, Galletas Marías, 12, 18&#10;7501000999999"></textarea>
+    <button class="pill wide" id="impList">Acomodar lista</button>
+  </div>
+  <div id="impRows"></div>
+  <div class="row foot">
+    <button class="pill" id="impNo">Cerrar</button>
+    <button class="primary" id="impOk" hidden>Agregar en 0</button>
+  </div>
+</dialog>
+
+<dialog id="dlg">
+  <h2 id="dlgName"></h2>
+  <p id="dlgInfo"></p>
+  <label for="dlgQty">Piezas a agregar (negativo para restar)</label>
+  <input id="dlgQty" type="number" inputmode="numeric" placeholder="Escribe la cantidad">
+  <div class="row">
+    <button class="pill" id="dlgNo">Cancelar</button>
+    <button class="primary" id="dlgOk">Agregar</button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'inv-v1';
+const NONAME = 'Sin descripción';
+let items = {};
+try { items = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say = t => { $('msg').textContent = t; };
+
+/* Sincronización entre teléfonos (Firebase Firestore) */
+const SYKEY = 'inv-sync-v1', SGKEY = 'inv-synced-v1', GUKEY = 'inv-gu-v1', FB_V = '10.12.2';
+let SYNC = null, synced = {}, gu = 0, ready = false, fdb = null;
+try { SYNC = JSON.parse(localStorage.getItem(SYKEY) || 'null'); } catch (e) {}
+try { synced = JSON.parse(localStorage.getItem(SGKEY) || '{}'); } catch (e) {}
+try { gu = parseInt(localStorage.getItem(GUKEY) || '0', 10) || 0; } catch (e) {}
+
+const sig = it => JSON.stringify([it.name, it.brand || '', it.qty, it.g || '', it.s == null ? null : it.s, it.a || [], it.p == null ? null : it.p, it.x || []]);
+const setBadge = t => { $('syBadge').hidden = !t; $('syBadge').textContent = t; };
+const sBase = () => fdb.collection('inv').doc(SYNC.name);
+const sDoc = c => sBase().collection('items').doc(encodeURIComponent(c));
+const saveSynced = () => { try { localStorage.setItem(SGKEY, JSON.stringify(synced)); } catch (e) {} };
+
+function syncPush() {
+  if (!SYNC || !ready || !fdb) return;
+  Object.keys(items).forEach(c => {
+    const it = items[c], sg = sig(it);
+    if (synced[c] === sg) return;
+    it.u = Date.now();
+    synced[c] = sg;
+    sDoc(c).set({ c, name: it.name, brand: it.brand || '', qty: it.qty, g: it.g || '', s: it.s == null ? null : it.s, a: it.a || [], p: it.p == null ? null : it.p, x: it.x || [], t: it.t || it.u, u: it.u, del: false }).catch(() => {});
+  });
+  Object.keys(synced).forEach(c => {
+    if (items[c]) return;
+    delete synced[c];
+    sDoc(c).set({ c, del: true, u: Date.now() }).catch(() => {});
+  });
+  saveSynced();
+}
+function syncGroups() {
+  if (!SYNC || !fdb) return;
+  gu = Date.now();
+  try { localStorage.setItem(GUKEY, String(gu)); } catch (e) {}
+  sBase().collection('meta').doc('groups').set({ list: JSON.stringify(groups), u: gu }).catch(() => {});
+}
+
+async function startSync() {
+  if (!SYNC) return;
+  setBadge('☁️ Conectando…');
+  try {
+    if (!window.firebase) {
+      await loadScript(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app-compat.js`);
+      await loadScript(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-firestore-compat.js`);
+    }
+    if (!firebase.apps.length) firebase.initializeApp(SYNC.cfg);
+    fdb = firebase.firestore();
+    try { await fdb.enablePersistence({ synchronizeTabs: true }); } catch (e) {}
+  } catch (e) { fdb = null; setBadge('☁️ Sin conexión'); return; }
+
+  const goReady = () => { if (!ready) { ready = true; syncPush(); } };
+  setTimeout(goReady, 6000);
+  sBase().collection('items').onSnapshot({ includeMetadataChanges: true }, snap => {
+    let changed = false;
+    snap.docChanges().forEach(ch => {
+      const d = ch.doc.data(), c = d && d.c;
+      if (!c || ch.type === 'removed') return;
+      const loc = items[c];
+      if (loc && (loc.u || 0) >= d.u) return;
+      if (d.del) { if (loc) { delete items[c]; changed = true; } delete synced[c]; return; }
+      items[c] = { name: d.name || NONAME, brand: d.brand || '', qty: d.qty || 0, g: d.g || '', s: d.s == null ? null : d.s, a: Array.isArray(d.a) ? d.a : [], p: d.p == null ? null : d.p, x: Array.isArray(d.x) ? d.x : [], t: d.t || Date.now(), u: d.u };
+      synced[c] = sig(items[c]);
+      changed = true;
+    });
+    if (changed) {
+      try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {}
+      saveSynced(); render(); renderGM();
+    }
+    if (!snap.metadata.fromCache) goReady();
+    setBadge(snap.metadata.hasPendingWrites ? '☁️ Sincronizando…' : snap.metadata.fromCache ? '☁️ Sin conexión' : '☁️ Sincronizado');
+  }, () => setBadge('☁️ Error de sincronización'));
+
+  sBase().collection('meta').doc('groups').onSnapshot(snap => {
+    const d = snap.exists ? snap.data() : null;
+    if (d && d.u > gu) {
+      try {
+        groups = JSON.parse(d.list); gu = d.u;
+        localStorage.setItem(GKEY, JSON.stringify(groups));
+        localStorage.setItem(GUKEY, String(gu));
+        refreshGroupUI();
+      } catch (e) {}
+    } else if (!d && !snap.metadata.fromCache) syncGroups();
+  }, () => {});
+}
+
+const RULES = "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /inv/{inv}/{document=**} {\n      allow read, write: if true;\n    }\n  }\n}";
+function parseCfg(t) {
+  const m = {};
+  ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'].forEach(k => {
+    const r = new RegExp('["\']?' + k + '["\']?\\s*:\\s*["\']([^"\']+)["\']').exec(t);
+    if (r) m[k] = r[1];
+  });
+  return m.apiKey && m.projectId ? m : null;
+}
+function openSy() {
+  $('syOff').hidden = !!SYNC; $('syOnBox').hidden = !SYNC;
+  $('syInfo').textContent = SYNC
+    ? `Inventario "${SYNC.name}". Los cambios se envían y se reciben solos; sin señal se guardan y se envían al volver.`
+    : 'Necesitas un proyecto gratis de Firebase. Pega sus datos aquí, o pega el enlace que copiaste en el otro teléfono.';
+  $('sy').showModal();
+}
+$('bkSync').addEventListener('click', () => { $('bk').close(); openSy(); });
+$('syBadge').addEventListener('click', openSy);
+$('syNo').addEventListener('click', () => $('sy').close());
+$('syRules').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(RULES); $('syInfo').textContent = 'Reglas copiadas. Pégalas en Firestore → Reglas y publica.'; }
+  catch (e) { prompt('Copia estas reglas:', RULES); }
+});
+$('syOn').addEventListener('click', () => {
+  const t = $('syCfg').value.trim();
+  let cfg = null, name = '';
+  if (/^INVSYNC:/.test(t)) {
+    try { const j = JSON.parse(decodeURIComponent(atob(t.replace(/^INVSYNC:/, '').replace(/\s+/g, '')))); cfg = j.c; name = j.n; } catch (e) {}
+  } else { cfg = parseCfg(t); name = $('syName').value; }
+  name = String(name || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!cfg || !cfg.apiKey || !cfg.projectId) { $('syInfo').textContent = 'No reconocí los datos. Pega el bloque firebaseConfig completo o el enlace del otro teléfono.'; return; }
+  if (name.length < 4) { $('syInfo').textContent = 'Escribe un nombre de inventario de al menos 4 caracteres.'; return; }
+  SYNC = { cfg, name };
+  try { localStorage.setItem(SYKEY, JSON.stringify(SYNC)); } catch (e) {}
+  synced = {}; gu = 0; saveSynced();
+  $('sy').close();
+  startSync();
+  say('Sincronización activada.');
+});
+$('syLink').addEventListener('click', async () => {
+  const link = 'INVSYNC:' + btoa(encodeURIComponent(JSON.stringify({ c: SYNC.cfg, n: SYNC.name })));
+  try { await navigator.clipboard.writeText(link); $('syInfo').textContent = 'Enlace copiado. Pégalo en el otro teléfono: Exportar → Sincronizar.'; }
+  catch (e) { prompt('Copia este enlace:', link); }
+});
+$('syStop').addEventListener('click', () => {
+  if (!confirm('¿Desactivar la sincronización en este teléfono? Tus datos se quedan aquí.')) return;
+  try { localStorage.removeItem(SYKEY); localStorage.removeItem(SGKEY); localStorage.removeItem(GUKEY); } catch (e) {}
+  location.reload();
+});
+window.addEventListener('online', () => { if (SYNC && !fdb) startSync(); });
+
+/* Códigos adicionales: escanear cualquiera de los códigos abre el mismo producto */
+function resolve(code) {
+  const alt = /^\d{12}$/.test(code) ? ['0' + code] : /^0\d{12}$/.test(code) ? [code.slice(1)] : [];
+  for (const k of [code, ...alt]) {
+    if (items[k]) return k;
+    for (const c of Object.keys(items)) if ((items[c].a || []).includes(k)) return c;
+  }
+  return '';
+}
+
+function findByName(name) {
+  const n = norm(name || '');
+  if (!n || n === norm(NONAME)) return '';
+  return Object.keys(items).find(c => norm(items[c].name) === n) || '';
+}
+
+/* Grupos */
+const GKEY = 'inv-groups-v1';
+const DEFAULT_GROUPS = ['Bebidas varias', 'Botanas', 'Carnes frías y quesos', 'Cerveza', 'Comida fresca', 'Consumibles y accesorios', 'Dulces', 'Chocolates', 'Helado', 'Hielo', 'Hogar', 'Pan', 'Galletas y tostadas', 'Refresco', 'Tabaco', 'Vinos', 'Yogur y leche'];
+let groups = null;
+try { const raw = localStorage.getItem(GKEY); groups = raw === null ? null : JSON.parse(raw); } catch (e) {}
+if (!Array.isArray(groups)) groups = DEFAULT_GROUPS.map((n, i) => ({ id: 'g' + (i + 1), name: n }));
+let grpTouched = false;
+
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const cmp = (a, b) => String(a).localeCompare(String(b), 'es', { sensitivity: 'base', numeric: true });
+const gname = id => (groups.find(g => g.id === id) || {}).name || '';
+const grpOf = c => (groups.some(g => g.id === items[c].g) ? items[c].g : '');
+const gOpts = (sel, withNew = true) => '<option value="">Sin grupo</option>'
+  + groups.map(g => `<option value="${g.id}"${g.id === sel ? ' selected' : ''}>${esc(g.name)}</option>`).join('')
+  + (withNew ? '<option value="__new">➕ Nuevo grupo…</option>' : '');
+const groupByName = f => { const k = norm(f); const x = groups.find(g => norm(g.name) === k); return x ? x.id : ''; };
+
+/* Sugerencia de grupo por palabras de la descripción (en orden de prioridad) */
+const KEYS = [
+  ['g9', 'helado,nieve,cornetto*,magnum,bonafina'],
+  ['g10', 'hielo'],
+  ['g4', 'cerveza,chela,caguama,corona,modelo,victoria,pacifico,tecate,indio,heineken,michelob,bud light,xx lager,stella artois,budweiser'],
+  ['g16', 'vino,tequila,whisky,whiskey,ron,vodka,mezcal,brandy,licor,ginebra,sidra,champagne,cava,jerez,vermut'],
+  ['g14', 'refresco,coca,pepsi,sprite,fanta,sidral,manzanita,7up,seven up,mirinda,jarritos,mundet,squirt,dr pepper,delaware punch'],
+  ['g15', 'cigarr*,tabaco,marlboro,camel,lucky strike,raleigh,delicados,pall mall,benson,faros'],
+  ['g17', 'yogur,yogurt,yoghurt,leche,lala,alpura,danone,lechera,yakult,activia'],
+  ['g13', 'galleta,tostada,marias,oreo,emperador,chokis,principe,cracker,saladita,ritz,gamesa,barquillo'],
+  ['g12', 'pan,bimbo,telera,bolillo,concha,dona,pastel,bisquet,baguette,mantecada'],
+  ['g8', 'chocolate,nutella,kinder,snickers,twix,hershey,ferrero,kitkat,milky way,carlos v,abuelita,toblerone'],
+  ['g7', 'dulce,gomita,paleta,chicle,caramelo,mazapan,pulparindo,bombon,grageas,halls,tamarindo,chamoy,lunetas,panditas,trolli,mentos,skittles,bubbaloo'],
+  ['g2', 'papas,sabritas,cacahuate,chicharr*,doritos,cheetos,ruffles,fritos,palomitas,botana,nachos,takis,churrumais,pistache,rancheritos,tostitos'],
+  ['g3', 'jamon,salchicha,queso,tocino,chorizo,salami,pepperoni,peperoni,mortadela,panela,oaxaca,manchego,carnes frias,longaniza'],
+  ['g5', 'ensalada,fruta,verdura,lechuga,tortilla,sandwich,torta,huevo,pollo,platillo,burrito,comida,tamal'],
+  ['g1', 'jugo,agua,energetica,energizante,isotonica,gatorade,powerade,electrolit,red bull,monster,ciel,bonafont,epura,jumex,del valle,malta,bebida,boing,penafiel,topo chico,cafe'],
+  ['g11', 'limpiador,cloro,detergente,jabon,papel higienico,escoba,trapeador,suavizante,shampoo,foco,fabuloso,pinol,servitoalla,papel,lavatrastes,esponja,desodorante,toalla,basura,insecticida'],
+  ['g6', 'bolsa,pila,bateria,encendedor,servilleta,vaso,plato,popote,cubierto,cargador,cable,audifono,desechable,tarjeta,cerillo,unicel,charola']
+];
+const KEYRX = KEYS.map(([id, list]) => [id, new RegExp('\\b(?:' + list.split(',').map(k => k.endsWith('*') ? k.slice(0, -1) : k + '(?:s|es)?\\b').join('|') + ')')]);
+function guess(text) {
+  const t = norm(text || '');
+  if (!t) return '';
+  for (const [id, rx] of KEYRX) if (rx.test(t) && groups.some(g => g.id === id)) return id;
+  return '';
+}
+function suggestGroup() { if (!grpTouched) $('grp').value = guess($('desc').value); }
+
+function addGroup(name) {
+  name = (name || '').trim();
+  if (!name) return '';
+  const ex = groups.find(g => norm(g.name) === norm(name));
+  if (ex) return ex.id;
+  const g = { id: 'g' + Date.now().toString(36), name };
+  groups.push(g);
+  saveGroups();
+  return g.id;
+}
+function saveGroups() {
+  try { localStorage.setItem(GKEY, JSON.stringify(groups)); } catch (e) {}
+  syncGroups();
+  refreshGroupUI();
+}
+function refreshGroupUI() {
+  groups.sort((a, b) => cmp(a.name, b.name));
+  const gv = $('grp').value;
+  $('grp').innerHTML = gOpts(groups.some(g => g.id === gv) ? gv : '');
+  const fv = $('fgrp').value;
+  $('fgrp').innerHTML = '<option value="">Todos los grupos</option><option value="__none">Sin grupo</option>'
+    + groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  $('fgrp').value = (fv === '__none' || groups.some(g => g.id === fv)) ? fv : '';
+  const cv = $('cadGrp').value, cf = $('cadFg').value;
+  $('cadGrp').innerHTML = gOpts(groups.some(g => g.id === cv) ? cv : '', false);
+  $('cadFg').innerHTML = $('fgrp').innerHTML;
+  $('cadFg').value = (cf === '__none' || groups.some(g => g.id === cf)) ? cf : '';
+  renderGM();
+  render();
+}
+
+/* Administrar grupos */
+const GM_HELP = 'Toca un nombre para cambiarlo. Al quitar un grupo, sus productos quedan sin grupo.';
+const gmSay = t => { $('gmInfo').textContent = t; };
+function renderGM() {
+  const st = {};
+  Object.keys(items).forEach(c => { const k = grpOf(c); st[k] = st[k] || { n: 0, u: 0 }; st[k].n++; st[k].u += items[c].qty; });
+  const line = k => { const x = st[k] || { n: 0, u: 0 }; return `${x.n} ${x.n === 1 ? 'producto' : 'productos'} · ${x.u} ${x.u === 1 ? 'unidad' : 'unidades'}`; };
+  $('gmList').innerHTML = groups.map(g => `<div class="grow" data-g="${g.id}">
+      <div class="gi"><input class="gname" value="${esc(g.name)}" aria-label="Nombre del grupo"><small>${line(g.id)}</small></div>
+      <button class="del" data-a="gdel" aria-label="Quitar grupo">🗑️</button></div>`).join('')
+    + `<div class="grow"><div class="gi"><b>Sin grupo</b><br><small>${line('')}</small></div></div>`;
+}
+function gmAdd() {
+  const name = $('gmNew').value.trim();
+  if (!name) return;
+  if (groups.some(g => norm(g.name) === norm(name))) { gmSay('Ese grupo ya existe.'); return; }
+  addGroup(name);
+  $('gmNew').value = '';
+  gmSay('Grupo agregado.');
+}
+$('gmBtn').addEventListener('click', () => { gmSay(GM_HELP); renderGM(); $('gm').showModal(); });
+$('gmNo').addEventListener('click', () => $('gm').close());
+$('gmAdd').addEventListener('click', gmAdd);
+$('gmNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); gmAdd(); } });
+$('gmList').addEventListener('change', e => {
+  if (!e.target.classList.contains('gname')) return;
+  const g = groups.find(x => x.id === e.target.closest('.grow').dataset.g);
+  const name = e.target.value.trim();
+  if (!g) return;
+  if (!name) { renderGM(); gmSay('El nombre no puede quedar vacío.'); return; }
+  if (groups.some(x => x !== g && norm(x.name) === norm(name))) { renderGM(); gmSay('Ya existe un grupo con ese nombre.'); return; }
+  g.name = name;
+  saveGroups();
+  gmSay('Nombre cambiado.');
+});
+$('gmList').addEventListener('click', e => {
+  const b = e.target.closest('[data-a="gdel"]');
+  if (!b) return;
+  const id = b.closest('.grow').dataset.g, g = groups.find(x => x.id === id);
+  if (!g) return;
+  const n = Object.keys(items).filter(c => items[c].g === id).length;
+  if (!confirm(`¿Quitar el grupo "${g.name}"?` + (n ? ` Sus ${n} ${n === 1 ? 'producto quedará' : 'productos quedarán'} sin grupo.` : ''))) return;
+  Object.keys(items).forEach(c => { if (items[c].g === id) items[c].g = ''; });
+  groups = groups.filter(x => x.id !== id);
+  saveGroups();
+  save();
+  gmSay('Grupo quitado.');
+});
+$('gmAuto').addEventListener('click', () => {
+  let n = 0;
+  Object.keys(items).forEach(c => {
+    if (!grpOf(c)) { const g = guess(items[c].name); if (g) { items[c].g = g; n++; } }
+  });
+  save();
+  renderGM();
+  gmSay(n ? `Asigné grupo a ${n} ${n === 1 ? 'producto' : 'productos'}. Revisa y corrige los que no acierten.` : 'No encontré coincidencias para los productos sin grupo.');
+});
+
+/* Selectores de grupo en el formulario, filtro e importación */
+$('grp').addEventListener('change', () => {
+  if ($('grp').value === '__new') {
+    const id = addGroup(prompt('Nombre del nuevo grupo'));
+    $('grp').value = id;
+  }
+  grpTouched = true;
+});
+$('desc').addEventListener('change', suggestGroup);
+$('fgrp').addEventListener('change', render);
+$('fdif').addEventListener('change', render);
+$('sysClear').addEventListener('click', () => {
+  if (!confirm('¿Quitar las existencias de sistema de todos los productos? Tus conteos no cambian.')) return;
+  Object.keys(items).forEach(c => { items[c].s = null; });
+  save();
+  say('Existencias de sistema quitadas.');
+});
+$('impRows').addEventListener('change', e => {
+  if (e.target.id === 'impAll') {
+    const v = e.target.value;
+    if (!v) return;
+    document.querySelectorAll('#impRows .ig').forEach(sel => { sel.value = v; sel.dataset.touched = '1'; });
+    e.target.value = '';
+  } else if (e.target.classList.contains('ig')) e.target.dataset.touched = '1';
+});
+
+function save() {
+  syncPush();
+  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {}
+  render();
+}
+
+const DIF_LABEL = { dif: 'Con diferencia', falt: 'Faltantes', sob: 'Sobrantes', ok: 'Cuadran', nosys: 'Sin sistema' };
+const money = n => '$' + Math.abs(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = n => (n > 0.004 ? '+' : n < -0.004 ? '−' : '') + money(n);
+function sysLine(it, on) {
+  if (!on) return '';
+  const pr = `<small class="pr" data-a="price">${it.p == null ? '+ precio' : money(it.p) + ' c/u'}</small>`;
+  if (it.s == null) return `<div class="sl"><small class="pr" data-a="sys">+ sistema</small>${pr}</div>`;
+  const d = it.qty - it.s;
+  const txt = (d === 0 ? 'cuadra' : d < 0 ? `faltan ${-d}` : `sobran ${d}`) + (d !== 0 && it.p != null ? ` · ${fmt(d * it.p)}` : '');
+  return `<div class="sl"><small class="sys ${d === 0 ? 'ok' : d < 0 ? 'bad' : 'warn'}" data-a="sys">Sistema ${it.s} · ${txt}</small>${pr}</div>`;
+}
+function render() {
+  const all = Object.keys(items);
+  const hasSys = all.some(c => items[c].s != null);
+  const showPr = hasSys || all.some(c => items[c].p != null);
+  $('fdif').hidden = !hasSys;
+  if (!hasSys) $('fdif').value = '';
+  const fg = $('fgrp').value, fd = $('fdif').value;
+  const dOf = c => (items[c].s == null ? null : items[c].qty - items[c].s);
+  const okDif = c => {
+    const d = dOf(c);
+    if (!fd) return true;
+    if (fd === 'nosys') return d === null;
+    if (d === null) return false;
+    return fd === 'dif' ? d !== 0 : fd === 'falt' ? d < 0 : fd === 'sob' ? d > 0 : d === 0;
+  };
+  const scope = all.filter(c => (!fg || grpOf(c) === (fg === '__none' ? '' : fg)) && okDif(c));
+  const u = scope.reduce((s, c) => s + items[c].qty, 0);
+  const lab = [fg ? (fg === '__none' ? 'Sin grupo' : gname(fg)) : '', fd ? DIF_LABEL[fd] : ''].filter(Boolean).join(' · ');
+  $('sum').textContent = (lab ? lab + ': ' : '')
+    + `${scope.length} ${scope.length === 1 ? 'producto' : 'productos'} · ${u} ${u === 1 ? 'unidad' : 'unidades'}`;
+  const withS = scope.filter(c => items[c].s != null);
+  let falt = 0, sobr = 0, vf = 0, vs = 0, sinP = 0;
+  withS.forEach(c => {
+    const d = dOf(c), p = items[c].p;
+    if (d < 0) falt -= d; else sobr += d;
+    if (d !== 0) { if (p == null) sinP++; else if (d < 0) vf -= d * p; else vs += d * p; }
+  });
+  const hasPr = withS.some(c => items[c].p != null);
+  $('sysSum').hidden = !hasSys;
+  $('sysTxt').innerHTML = `Contra sistema (${withS.length} ${withS.length === 1 ? 'producto' : 'productos'}): faltan ${falt} · sobran ${sobr}`
+    + (hasPr ? `<br>Faltante ${money(vf)} · Sobrante ${money(vs)} · <b>Resultado ${fmt(vs - vf)}</b>${sinP ? ` (${sinP} sin precio)` : ''}` : '');
+  const q = $('q').value.trim().toLowerCase();
+  const codes = scope.filter(c => !q || c.toLowerCase().includes(q) || items[c].name.toLowerCase().includes(q) || (items[c].a || []).some(x => x.toLowerCase().includes(q)))
+                     .sort((a, b) => cmp(items[a].name, items[b].name) || cmp(a, b));
+  $('list').innerHTML = codes.length ? codes.map(c => `
+    <div class="item" data-c="${esc(c)}">
+      <div class="nm"><b data-a="ren">${esc(items[c].name)}</b><small class="cd" data-a="code">${esc(c)}${(items[c].a || []).map(a => ' · ' + esc(a)).join('')} ✎</small><select class="gsel" data-a="grp" aria-label="Grupo">${gOpts(grpOf(c))}</select>${sysLine(items[c], showPr)}</div>
+      <div class="step">
+        <input data-a="set" type="number" inputmode="numeric" min="0" value="${items[c].qty}" aria-label="Cantidad">
+        <div class="pm">
+          <button data-a="inc" aria-label="Sumar uno">+</button>
+          <button data-a="dec" aria-label="Restar uno">−</button>
+        </div>
+      </div>
+      <button class="del" data-a="del" aria-label="Quitar">🗑️</button>
+    </div>`).join('')
+    : `<p class="empty">${all.length ? 'Sin resultados.' : 'Aún no hay productos. Escanea o escribe un código.'}</p>`;
+  renderCad();
+}
+
+const withTimeout = (url, ms = 7000) => {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ms);
+  return fetch(url, { signal: ac.signal }).finally(() => clearTimeout(t));
+};
+const OPEN_DBS = ['world.openfoodfacts.org', 'world.openproductsfacts.org', 'world.openbeautyfacts.org', 'world.openpetfoodfacts.org'];
+
+async function fromOpen(host, code) {
+  const r = await withTimeout(`https://${host}/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_es,generic_name,generic_name_es,brands,quantity`);
+  const j = await r.json();
+  const p = j.status === 1 && j.product;
+  let name = p && (p.product_name_es || p.product_name || p.generic_name_es || p.generic_name || '').trim();
+  if (!name) throw new Error('sin datos');
+  const brand = (p.brands || '').split(',')[0].trim();
+  if (brand && !name.toLowerCase().includes(brand.toLowerCase())) name = brand + ' ' + name;
+  if (p.quantity && !name.toLowerCase().includes(p.quantity.toLowerCase())) name += ' ' + p.quantity;
+  return name;
+}
+
+async function lookup(code, deep) {
+  const c = code.trim();
+  const tries = [c];
+  if (/^\d{12}$/.test(c)) tries.push('0' + c);
+  if (/^0\d{12}$/.test(c)) tries.push(c.slice(1));
+  for (const v of tries) {
+    try { return await Promise.any(OPEN_DBS.map(h => fromOpen(h, v))); } catch (e) {}
+  }
+  if (deep) {
+    try {
+      const r = await withTimeout(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(c)}`);
+      const j = await r.json();
+      if (j.items && j.items[0] && j.items[0].title) return j.items[0].title;
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function fill() {
+  const code = $('code').value.trim();
+  if (!code) return;
+  const k = resolve(code);
+  if (k) { $('desc').value = items[k].name; $('grp').value = grpOf(k); say(`Ya está en la lista${k !== code ? ' (código ' + k + ')' : ''} con ${items[k].qty}. Lo que agregues se suma.`); return; }
+  if (navigator.onLine === false) { say('Sin internet: escribe la descripción.'); return; }
+  if (!grpTouched) $('grp').value = '';
+  $('desc').placeholder = 'Buscando…';
+  say('Buscando en internet…');
+  const n = await lookup(code, true);
+  $('desc').placeholder = 'Nombre del producto';
+  if ($('code').value.trim() !== code) return;
+  if (n) {
+    if (!$('desc').value.trim()) $('desc').value = n;
+    suggestGroup();
+    say('Descripción encontrada en internet. Puedes corregirla.');
+  } else say('No lo encontré en internet. Escribe la descripción.');
+}
+
+function addItem() {
+  let code = $('code').value.trim();
+  if (!code) { say('Escribe o escanea un código.'); return; }
+  code = resolve(code) || code;
+  const raw = $('qty').value.trim();
+  const n = parseInt(raw, 10);
+  if (raw === '' || isNaN(n)) { say('Escribe la cantidad.'); $('qty').focus(); return; }
+  const name = $('desc').value.trim();
+  const it = items[code];
+  if (it) { it.qty = Math.max(0, it.qty + n); if (name) it.name = name; if ($('grp').value) it.g = $('grp').value; it.t = Date.now(); }
+  else items[code] = { name: name || NONAME, brand: '', qty: Math.max(0, n), g: $('grp').value || guess(name), t: Date.now() };
+  if (!it && !name) lookup(code, true).then(d => { if (d && items[code] && items[code].name === NONAME) { items[code].name = d; if (!items[code].g) items[code].g = guess(d); save(); } });
+  save();
+  say(`${items[code].name} · ${items[code].qty}`);
+  $('code').value = ''; $('desc').value = ''; $('qty').value = ''; $('grp').value = ''; grpTouched = false;
+  releaseScan();
+  setAddOpen(false);
+  if (scanner && document.activeElement) document.activeElement.blur();
+}
+
+$('code').addEventListener('change', fill);
+$('code').addEventListener('input', () => { if (!$('code').value.trim()) releaseScan(); });
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('qty').focus(); } });
+$('addBtn').addEventListener('click', addItem);
+$('q').addEventListener('input', render);
+
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || !['inc', 'dec', 'del', 'ren', 'sys', 'code', 'price'].includes(b.dataset.a)) return;
+  const c = b.closest('.item').dataset.c, a = b.dataset.a;
+  if (a === 'inc') items[c].qty++;
+  else if (a === 'dec') items[c].qty = Math.max(0, items[c].qty - 1);
+  else if (a === 'sys') {
+    const v = prompt('Existencia en sistema (déjalo vacío para quitarla)', items[c].s == null ? '' : items[c].s);
+    if (v === null) return;
+    const t = v.trim();
+    if (t === '') items[c].s = null;
+    else {
+      const n = parseInt(t, 10);
+      if (isNaN(n) || n < 0) return;
+      items[c].s = n;
+    }
+  } else if (a === 'price') {
+    const v = prompt('Precio unitario (déjalo vacío para quitarlo)', items[c].p == null ? '' : items[c].p);
+    if (v === null) return;
+    const t = v.trim().replace(',', '.');
+    if (t === '') items[c].p = null;
+    else {
+      const n = parseFloat(t);
+      if (isNaN(n) || n < 0) return;
+      items[c].p = n;
+    }
+  } else if (a === 'code') {
+    openCc(c);
+    return;
+  } else if (a === 'ren') {
+    const n = prompt('Descripción del producto', items[c].name === NONAME ? '' : items[c].name);
+    if (n === null || !n.trim()) return;
+    items[c].name = n.trim();
+  } else if (confirm('¿Quitar este producto de la lista?')) delete items[c];
+  else return;
+  save();
+});
+$('list').addEventListener('change', e => {
+  const c = e.target.closest('.item') && e.target.closest('.item').dataset.c;
+  if (!c || !items[c]) return;
+  if (e.target.dataset.a === 'grp') {
+    let v = e.target.value;
+    if (v === '__new') v = addGroup(prompt('Nombre del nuevo grupo')) || grpOf(c);
+    items[c].g = v;
+    save();
+  } else if (e.target.dataset.a === 'set') {
+    items[c].qty = Math.max(0, parseInt(e.target.value, 10) || 0);
+    save();
+  }
+});
+
+/* Exportar y respaldo */
+const today = () => new Date().toLocaleDateString('sv-SE');
+function csvText(excel) {
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [['codigo', 'descripcion', 'cantidad', 'grupo', 'sistema', 'diferencia', 'otros_codigos', 'precio', 'valor_diferencia'],
+    ...Object.keys(items).map(c => {
+      const sy = items[c].s == null ? null : items[c].s;
+      const al = (items[c].a || []).join(' ');
+      const pr = items[c].p == null ? null : items[c].p;
+      return [excel ? `="${c}"` : c, items[c].name, items[c].qty, gname(grpOf(c)), sy === null ? '' : sy, sy === null ? '' : items[c].qty - sy, excel && al ? `="${al}"` : al, pr === null ? '' : pr, (pr === null || sy === null) ? '' : Math.round((items[c].qty - sy) * pr * 100) / 100];
+    })];
+  return rows.map(r => r.map(q).join(',')).join('\r\n');
+}
+function saveFile(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const csvFile = () => new File(['\uFEFF' + csvText(true)], `inventario-${today()}.csv`, { type: 'text/csv' });
+const canShareFile = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [csvFile()] })); } catch (e) { return false; } };
+const hasItems = msg => { if (Object.keys(items).length) return true; $('bk').close(); say(msg); return false; };
+
+$('expBtn').addEventListener('click', () => { $('bkShare').hidden = !canShareFile(); $('bk').showModal(); });
+$('bkNo').addEventListener('click', () => $('bk').close());
+$('bkCsv').addEventListener('click', () => {
+  if (!hasItems('No hay productos para exportar.')) return;
+  saveFile(`inventario-${today()}.csv`, '\uFEFF' + csvText(true), 'text/csv;charset=utf-8');
+  $('bk').close(); say('CSV descargado. Ábrelo con Excel o Google Sheets.');
+});
+$('bkShare').addEventListener('click', async () => {
+  if (!hasItems('No hay productos para exportar.')) return;
+  try { await navigator.share({ files: [csvFile()], title: 'Inventario' }); $('bk').close(); } catch (e) {}
+});
+$('bkCopy').addEventListener('click', async () => {
+  if (!hasItems('No hay nada que copiar.')) return;
+  const csv = csvText(false);
+  $('bk').close();
+  try { await navigator.clipboard.writeText(csv); say('CSV copiado. Pégalo en Notas o WhatsApp.'); }
+  catch (e) { prompt('Copia el CSV:', csv); }
+});
+$('bkSave').addEventListener('click', () => {
+  if (!hasItems('No hay productos para respaldar.')) return;
+  const data = { app: 'inventarios', version: 2, exported: new Date().toISOString(), groups, items };
+  saveFile(`respaldo-inventario-${today()}.json`, JSON.stringify(data, null, 1), 'application/json');
+  $('bk').close(); say('Respaldo descargado. Guárdalo en un lugar seguro.');
+});
+$('bkLoad').addEventListener('click', () => $('fBk').click());
+$('fBk').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    const src = (j && j.items) || j || {};
+    const clean = {};
+    const bgroups = Array.isArray(j && j.groups) ? j.groups.filter(x => x && x.id && x.name) : [];
+    for (const c of Object.keys(src)) {
+      const it = src[c];
+      if (!it || typeof it !== 'object') continue;
+      clean[c] = { name: String(it.name || NONAME), brand: String(it.brand || ''), qty: Math.max(0, parseInt(it.qty, 10) || 0), g: String(it.g || ''), s: (it.s === null || it.s === undefined || it.s === '') ? null : Math.max(0, parseInt(it.s, 10) || 0), a: Array.isArray(it.a) ? it.a.map(String) : [], p: (it.p === null || it.p === undefined || it.p === '') ? null : Math.max(0, Number(it.p) || 0), x: Array.isArray(it.x) ? it.x.filter(l => l && /^\d{4}-\d{2}-\d{2}$/.test(String(l.d))).map(l => ({ id: String(l.id || rid()), d: String(l.d), q: l.q == null ? null : Math.max(1, parseInt(l.q, 10) || 1) })) : [], t: Number(it.t) || Date.now() };
+    }
+    const n = Object.keys(clean).length;
+    if (!n) throw new Error('vacío');
+    $('bk').close();
+    if (!confirm(`El respaldo tiene ${n} ${n === 1 ? 'producto' : 'productos'}. ¿Combinarlos con tu lista? Si un producto ya existe, se usan los datos del respaldo.`)) return;
+    bgroups.forEach(bg => {
+      const ex = groups.find(g => g.id === String(bg.id));
+      if (ex) ex.name = String(bg.name); else groups.push({ id: String(bg.id), name: String(bg.name) });
+    });
+    Object.values(clean).forEach(it => { if (!groups.some(g => g.id === it.g)) it.g = ''; });
+    Object.assign(items, clean);
+    saveGroups();
+    save();
+    say(`Respaldo restaurado: ${n} ${n === 1 ? 'producto' : 'productos'}.`);
+  } catch (err) {
+    $('bk').close();
+    say('No pude leer ese archivo. Elige un respaldo descargado desde esta app.');
+  }
+});
+
+$('clearBtn').addEventListener('click', () => {
+  const codes = Object.keys(items);
+  if (codes.length && confirm('¿Poner en 0 las cantidades y las existencias de sistema? Los productos se quedan en la lista.')) {
+    codes.forEach(c => { items[c].qty = 0; if (items[c].s != null) items[c].s = 0; });
+    save();
+    say('Cantidades y existencias de sistema en 0. Los productos siguen en la lista.');
+  }
+});
+
+/* Importar desde foto (OCR) */
+const loadScript = src => new Promise((ok, no) => {
+  const el = document.createElement('script');
+  el.src = src; el.onload = ok; el.onerror = no;
+  document.head.appendChild(el);
+});
+const IMP_HELP = 'Toma una foto o elige varias de la galería, o pega una lista. Para leer tickets con más exactitud, toca "Copiar instrucciones", pégalas en Claude o ChatGPT junto con tu foto y pega aquí su respuesta. Los productos entran con cantidad 0 y la existencia se carga como existencia de sistema.';
+let impBusy = false;
+
+async function toCanvas(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const x = c.getContext('2d');
+  x.filter = 'grayscale(1) contrast(1.25)';
+  x.drawImage(bmp, 0, 0, c.width, c.height);
+  return c;
+}
+
+const NUM = /^[$€]?[\d.,]+%?$/;
+const toNum = t => {
+  let x = t.replace(/[$€%\s]/g, '');
+  if (x.includes('.') && x.includes(',')) x = x.replace(/,/g, '');
+  else if (/,\d{1,2}$/.test(x)) x = x.replace(',', '.');
+  else x = x.replace(/,/g, '');
+  const n = parseFloat(x);
+  return isNaN(n) ? null : n;
+};
+/* Cola numérica de una línea: existencia y precio unitario (el resto de la cola, como el importe, se descarta) */
+function tailNums(text) {
+  const t = text.split(/\s+/).filter(Boolean);
+  let end = t.length;
+  while (end > 0 && NUM.test(t[end - 1])) end--;
+  const tl = t.slice(end).map((x, i) => ({ x, i, v: toNum(x), sym: /^[$€]/.test(x), dec: /[.,]\d{1,2}$/.test(x) }));
+  const v = tl.filter(o => o.v !== null);
+  const isInt = o => Number.isInteger(o.v) && !o.sym && !o.dec;
+  let s = null, p = null;
+  const mon = v.some(o => o.sym) ? v.filter(o => o.sym) : v.filter(o => o.dec);
+  if (mon.length) {
+    p = mon[0];
+    const prev = v.filter(o => isInt(o) && o.i < p.i).pop();
+    const next = v.find(o => isInt(o) && o.i > p.i);
+    if (prev) s = prev;
+    else if (!p.sym && mon.length > 1 && Number.isInteger(p.v)) { s = p; p = mon[1]; }
+    else if (next) s = next;
+  } else {
+    const ints = v.filter(isInt);
+    if (ints.length >= 2) { s = ints[ints.length - 2]; p = ints[ints.length - 1]; }
+    else if (ints.length === 1) s = ints[0];
+  }
+  const used = [s, p].filter(Boolean).map(o => o.i);
+  const cut = used.length ? Math.min(...used) : tl.length;
+  return { text: t.slice(0, end + cut).join(' '), s: s ? Math.max(0, Math.round(s.v)) : null, p: p ? Math.round(p.v * 100) / 100 : null };
+}
+
+function parseText(text) {
+  const seen = new Set(), out = [];
+  let last = null, cont = 0;
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/[|_\[\]{}]/g, ' ').trim();
+    const m = line.match(/\b\d{8,14}\b/);
+    if (!m) {
+      /* renglón que continúa la descripción del producto anterior */
+      if (last && cont < 2 && last.s == null && last.p == null && line && !/total|iva|fecha|folio|cliente|p[aá]gina|gracias|cambio|efectivo/i.test(line)) {
+        const a = tailNums(line);
+        if (a.text || a.s != null || a.p != null) {
+          last.desc = [last.desc, a.text].filter(Boolean).join(' ');
+          last.s = a.s; last.p = a.p; cont++;
+          if (a.s != null || a.p != null) last = null;
+        }
+      }
+      continue;
+    }
+    if (seen.has(m[0])) { last = null; continue; }
+    seen.add(m[0]);
+    const bef = line.slice(0, m.index).split(/\s+/).filter(Boolean);
+    while (bef.length && NUM.test(bef[0])) bef.shift();
+    const a = tailNums(line.slice(m.index + m[0].length));
+    const row = { code: m[0], desc: [bef.join(' '), a.text].filter(Boolean).join(' '), s: a.s, p: a.p };
+    out.push(row);
+    last = row; cont = 0;
+  }
+  return out;
+}
+
+let impBase = '', impRun = 0;
+const setInfo = (extra = '') => { $('impInfo').textContent = impBase + extra; };
+
+function parseList(text) {
+  const seen = new Set(), rows = [];
+  let skipped = 0;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const m = line.match(/\b\d{8,14}\b/);
+    if (!m) { skipped++; continue; }
+    if (seen.has(m[0])) continue;
+    seen.add(m[0]);
+    const split = t => t.split(/[\t;|,]/)
+      .map(f => f.trim().replace(/^["'“”]+|["'“”]+$/g, '').trim())
+      .filter(f => f && !/^=+$/.test(f));
+    const before = split(line.slice(0, m.index)), after = split(line.slice(m.index + m[0].length));
+    const nums = after.filter(f => NUM.test(f));
+    let qp = { s: null, p: null };
+    if (nums.length) qp = tailNums(nums.join(' '));
+    else if (after.length) { qp = tailNums(after[after.length - 1]); after[after.length - 1] = qp.text; }
+    const fields = [...before, ...after].filter(f => f && !NUM.test(f));
+    let g = '';
+    const desc = fields.filter(f => {
+      const id = fields.length > 1 ? groupByName(f) : '';
+      if (id && !g) { g = id; return false; }
+      return true;
+    }).join(' ');
+    rows.push({ code: m[0], desc, g, s: qp.s, p: qp.p });
+  }
+  return { rows, skipped };
+}
+
+function showRows(rows, extra = '') {
+  const run = ++impRun;
+  if (!rows.length) {
+    impBase = 'No encontré códigos de barras (números de 8 a 14 dígitos).' + extra + ' Si es una foto, acércate con buena luz y la hoja derecha.';
+    setInfo(); $('impRows').innerHTML = ''; $('impOk').hidden = true;
+    return;
+  }
+  impBase = `Encontré ${rows.length} ${rows.length === 1 ? 'producto' : 'productos'}${rows.some(r => r.s != null || r.p != null) ? ` (${rows.filter(r => r.s != null).length} con existencia, ${rows.filter(r => r.p != null).length} con precio)` : ''}.${extra} Revisa y corrige antes de agregar.`;
+  $('impRows').innerHTML = `<select id="impAll" class="fld sm" aria-label="Grupo para todos"><option value="">Grupo para todos…</option>${groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>` + rows.map(r => {
+    const k = resolve(r.code), byName = !k && r.desc ? findByName(r.desc) : '';
+    const dup = !!(k || byName);
+    const ph = (r.desc || dup) ? 'Descripción' : 'Buscando…';
+    const g = r.g || guess(r.desc);
+    return `<div class="irow"><input type="checkbox" ${(!dup || r.s != null || r.p != null) ? 'checked' : ''} aria-label="Incluir">
+      <div class="f"><input class="ic" value="${esc(r.code)}" placeholder="Código de barras"><input class="id" value="${esc(r.desc)}" placeholder="${ph}"><div class="f2"><select class="fld sm ig" aria-label="Grupo">${gOpts(g, false)}</select><input class="is" type="number" inputmode="numeric" min="0" placeholder="Sistema" aria-label="Existencia de sistema" value="${r.s == null ? '' : r.s}"><input class="ip" type="number" inputmode="decimal" step="any" min="0" placeholder="Precio" aria-label="Precio unitario" value="${r.p == null ? '' : r.p}"></div>${dup ? `<small>${byName ? 'Ya existe con la misma descripción' : 'Ya registrado'}: ${r.s == null && r.p == null ? 'se omite' : 'solo se actualizan existencia y precio'}</small>` : ''}</div></div>`;
+  }).join('');
+  $('impIn').hidden = true; $('impNo').textContent = 'Atrás'; $('impOk').hidden = false;
+  setInfo();
+  fillMissing(run);
+}
+
+async function fillMissing(run) {
+  const rows = [...document.querySelectorAll('#impRows .irow')]
+    .filter(r => !r.querySelector('.id').value.trim() && !resolve(r.querySelector('.ic').value.trim()));
+  if (!rows.length) return;
+  setInfo(' Buscando descripciones en internet…');
+  let i = 0, found = 0;
+  const work = async () => {
+    while (i < rows.length) {
+      const r = rows[i++];
+      const d = await lookup(r.querySelector('.ic').value.trim());
+      const el = r.querySelector('.id');
+      if (d && !el.value.trim()) {
+        el.value = d; found++;
+        const sel = r.querySelector('.ig');
+        if (sel && !sel.dataset.touched && !sel.value) sel.value = guess(d);
+      }
+      el.placeholder = 'Descripción (escríbela)';
+    }
+  };
+  await Promise.all([work(), work(), work()]);
+  if (run === impRun) setInfo(` Descripciones encontradas en internet: ${found} de ${rows.length}.`);
+}
+
+async function readPhotos(files) {
+  files = [...files];
+  if (!files.length || impBusy) return;
+  impBusy = true;
+  $('impRows').innerHTML = ''; $('impOk').hidden = true;
+  $('impInfo').textContent = files.length > 1 ? `Preparando ${files.length} fotos…` : 'Preparando foto…';
+  let all = [], fail = 0, cur = 0;
+  try {
+    if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    const w = await Tesseract.createWorker('spa', 1, {
+      logger: m => {
+        $('impInfo').textContent = m.status === 'recognizing text'
+          ? `Leyendo foto ${cur + 1} de ${files.length}… ${Math.round(m.progress * 100)}%`
+          : 'Preparando el lector de texto…';
+      }
+    });
+    for (let i = 0; i < files.length; i++) {
+      cur = i;
+      try {
+        const { data } = await w.recognize(await toCanvas(files[i]));
+        all = all.concat(parseText(data.text));
+      } catch (e) { fail++; }
+    }
+    await w.terminate();
+  } catch (e) {
+    $('impInfo').textContent = 'No pude leer las fotos. Revisa tu conexión a internet e intenta de nuevo.';
+    impBusy = false;
+    return;
+  }
+  impBusy = false;
+  const map = new Map();
+  all.forEach(r => {
+    const o = map.get(r.code);
+    if (!o) { map.set(r.code, r); return; }
+    if (!o.desc && r.desc) o.desc = r.desc;
+    if (o.s == null && r.s != null) o.s = r.s;
+    if (o.p == null && r.p != null) o.p = r.p;
+  });
+  showRows([...map.values()], (files.length > 1 ? ` De ${files.length} fotos.` : '') + (fail ? ` ${fail} ${fail === 1 ? 'foto no se pudo leer.' : 'fotos no se pudieron leer.'}` : ''));
+}
+
+function impReset() {
+  impRun++;
+  impBase = IMP_HELP; setInfo();
+  $('impRows').innerHTML = ''; $('impOk').hidden = true;
+  $('impIn').hidden = false; $('impNo').textContent = 'Cerrar';
+}
+$('impBtn').addEventListener('click', () => { impReset(); $('imp').showModal(); });
+$('impNo').addEventListener('click', () => { if ($('impIn').hidden) impReset(); else $('imp').close(); });
+const AI_TEXT = `Voy a enviarte fotos de un ticket, reporte o listado de inventario de una tienda. Extrae SOLO los renglones de productos y respóndeme únicamente con líneas en este formato, una por producto, dentro de un bloque de código:
+código de barras;descripción completa;existencia;precio unitario
+Reglas: el código va solo con dígitos (8 a 14). La descripción va tal como aparece; si ocupa dos renglones, únelos, y no uses punto y coma dentro de ella. La existencia es un número entero. El precio es el de una sola pieza (no el importe total del renglón), con punto decimal y sin símbolo de moneda. Si un dato no se lee con claridad, déjalo vacío; no lo inventes. Ignora encabezados, totales, impuestos, fechas y folios. Sin encabezado, sin viñetas y sin comentarios.`;
+$('impAI').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(AI_TEXT);
+    impBase = 'Instrucciones copiadas. Pégalas en Claude o ChatGPT con tu foto, copia su respuesta y pégala abajo en la lista.';
+    setInfo();
+  } catch (e) { prompt('Copia estas instrucciones:', AI_TEXT); }
+});
+$('impList').addEventListener('click', () => {
+  if (!$('impTxt').value.trim()) { impBase = 'Pega primero tu lista.'; setInfo(); return; }
+  const { rows, skipped } = parseList($('impTxt').value);
+  showRows(rows, skipped ? ` ${skipped} ${skipped === 1 ? 'línea sin código se omitió.' : 'líneas sin código se omitieron.'}` : '');
+});
+$('impCam').addEventListener('click', () => $('fCam').click());
+$('impGal').addEventListener('click', () => $('fGal').click());
+['fCam', 'fGal'].forEach(id => $(id).addEventListener('change', e => {
+  const fl = [...e.target.files];
+  e.target.value = '';
+  readPhotos(fl);
+}));
+$('impOk').addEventListener('click', () => {
+  let n = 0, skip = 0, upd = 0;
+  document.querySelectorAll('#impRows .irow').forEach(r => {
+    if (!r.querySelector('input[type=checkbox]').checked) return;
+    const code = r.querySelector('.ic').value.trim();
+    const name = r.querySelector('.id').value.trim();
+    if (!code) return;
+    const sv = parseInt(r.querySelector('.is').value, 10);
+    const sis = isNaN(sv) ? null : Math.max(0, sv);
+    const pv = parseFloat(r.querySelector('.ip').value);
+    const pr = isNaN(pv) ? null : Math.max(0, pv);
+    const k = resolve(code) || findByName(name);
+    if (k) {
+      if (sis !== null || pr !== null) { if (sis !== null) items[k].s = sis; if (pr !== null) items[k].p = pr; upd++; } else skip++;
+      return;
+    }
+    items[code] = { name: name || 'Sin descripción', brand: '', qty: 0, g: r.querySelector('.ig').value, s: sis, p: pr, t: Date.now() - n };
+    n++;
+  });
+  $('imp').close();
+  $('impTxt').value = '';
+  save();
+  const parts = [];
+  if (n) parts.push(`${n} ${n === 1 ? 'producto agregado' : 'productos agregados'} en 0`);
+  if (upd) parts.push(`existencia o precio actualizado en ${upd}`);
+  if (skip) parts.push(`${skip} ya estaban`);
+  say(parts.join(' · ') || 'No se agregó nada.');
+});
+
+/* Cambiar código de barras (con cámara) */
+let ccScanner = null, ccFor = '', ccBusy = false;
+async function ccStop() {
+  if (!ccScanner) return;
+  const sc = ccScanner;
+  ccScanner = null;
+  try { await sc.stop(); sc.clear(); } catch (e) {}
+  $('ccReader').hidden = true;
+}
+function renderCc() {
+  const it = items[ccFor];
+  if (!it) return;
+  $('ccList').innerHTML = `<div class="grow"><div class="gi"><b>${esc(ccFor)}</b><br><small>Principal</small></div></div>`
+    + (it.a || []).map(a => `<div class="grow"><div class="gi"><b>${esc(a)}</b><br><small>Código adicional</small></div><button class="del" data-a="ccdel" data-v="${esc(a)}" aria-label="Quitar código">🗑️</button></div>`).join('');
+}
+function changeCode(c, raw, mode) {
+  const nc = String(raw).replace(/\s+/g, '');
+  const it = items[c];
+  if (!it || !nc) return 'empty';
+  const owner = resolve(nc);
+  if (owner === c) { say('Ese código ya es de este producto.'); return 'same'; }
+  if (owner) {
+    const t = items[owner];
+    if (!confirm(`El código ${nc} ya pertenece a "${t.name}". ¿Combinar los dos productos en uno? Se suman las cantidades y se conservan los códigos de ambos.`)) return 'cancel';
+    t.qty += it.qty;
+    t.x = [...(t.x || []), ...(it.x || [])]; mergeLots(t);
+    if (t.s == null && it.s != null) t.s = it.s;
+    if (!t.g && it.g) t.g = it.g;
+    if (t.name === NONAME && it.name !== NONAME) t.name = it.name;
+    t.a = [...new Set([...(t.a || []), c, ...(it.a || [])])].filter(x => x !== owner);
+    t.t = Math.max(t.t, it.t);
+    delete items[c];
+    save();
+    say('Productos combinados: cualquiera de sus códigos abre el mismo producto.');
+    return 'ok';
+  }
+  if (mode === 'replace') { items[nc] = it; delete items[c]; }
+  else it.a = [...(it.a || []), nc];
+  save();
+  say(mode === 'replace' ? `Código actualizado: ${nc}` : `Código agregado: ${nc}`);
+  return 'ok';
+}
+async function onCcCode(t) {
+  if (ccBusy) return;
+  ccBusy = true;
+  beep();
+  if (navigator.vibrate) navigator.vibrate(60);
+  await ccStop();
+  changeCode(ccFor, t, $('ccMode').value);
+  $('cc').close();
+}
+async function ccStart() {
+  audio();
+  await stopScan();
+  if (typeof Html5Qrcode === 'undefined') { $('ccInfo').textContent += ' · No cargó el lector: escribe el código.'; return; }
+  $('ccReader').hidden = false;
+  const F = Html5QrcodeSupportedFormats;
+  ccScanner = new Html5Qrcode('ccReader', {
+    formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39],
+    experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+    verbose: false
+  });
+  try {
+    await ccScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 140 } }, onCcCode, () => {});
+  } catch (e) {
+    ccScanner = null; $('ccReader').hidden = true;
+    $('ccInfo').textContent += ' · No pude abrir la cámara: escribe el código.';
+  }
+}
+function openCc(c) {
+  if (!items[c]) return;
+  ccFor = c; ccBusy = false;
+  $('ccInfo').textContent = `${items[c].name}. Apunta la cámara al código o escríbelo.`;
+  $('ccMode').value = 'add';
+  renderCc();
+  $('ccCode').value = '';
+  $('cc').showModal();
+  ccStart();
+}
+$('cc').addEventListener('close', ccStop);
+$('ccList').addEventListener('click', e => {
+  const b = e.target.closest('[data-a="ccdel"]');
+  if (!b || !items[ccFor]) return;
+  items[ccFor].a = (items[ccFor].a || []).filter(x => x !== b.dataset.v);
+  save();
+  renderCc();
+});
+$('ccNo').addEventListener('click', () => $('cc').close());
+$('ccOk').addEventListener('click', () => {
+  const r = changeCode(ccFor, $('ccCode').value, $('ccMode').value);
+  if (r === 'empty') { $('ccInfo').textContent = 'Escribe el código nuevo o escanéalo con la cámara.'; $('ccCode').focus(); return; }
+  $('cc').close();
+});
+$('ccCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('ccOk').click(); } });
+
+/* Ventana para producto ya registrado */
+function askQty(code) {
+  const it = items[code];
+  $('dlg').dataset.c = code;
+  $('dlgName').textContent = it.name;
+  if (it.name === NONAME) lookup(code, true).then(d => { if (d && items[code] && items[code].name === NONAME) { items[code].name = d; if (!items[code].g) items[code].g = guess(d); save(); if ($('dlg').open && $('dlg').dataset.c === code) $('dlgName').textContent = d; } });
+  $('dlgInfo').textContent = `Llevas ${it.qty} · ${code}`;
+  $('dlgQty').value = '';
+  $('dlg').showModal();
+  $('dlgQty').focus();
+}
+function confirmQty() {
+  const c = $('dlg').dataset.c, it = items[c];
+  if ($('dlgQty').value.trim() === '') { $('dlgQty').focus(); return; }
+  const n = parseInt($('dlgQty').value, 10) || 0;
+  $('dlg').close();
+  if (!it || !n) return;
+  it.qty = Math.max(0, it.qty + n);
+  it.t = Date.now();
+  save();
+  say(`${it.name} · ${it.qty}`);
+}
+$('dlgOk').addEventListener('click', confirmQty);
+$('dlgNo').addEventListener('click', () => $('dlg').close());
+$('dlg').addEventListener('close', releaseScan);
+$('dlgQty').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); confirmQty(); } });
+
+/* Cámara */
+let scanner = null;
+async function stopScan() {
+  holdScan = false;
+  if (!scanner) return;
+  try { await scanner.stop(); scanner.clear(); } catch (e) {}
+  scanner = null; $('reader').hidden = true; $('cadReader').hidden = true;
+}
+let actx = null;
+function audio() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  } catch (e) {}
+}
+function beep() {
+  try {
+    audio();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = 'square'; o.frequency.value = 1800;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + 0.16);
+  } catch (e) {}
+}
+let holdScan = false, lastScan = '', scanCool = 0, scanMode = 'inv';
+function releaseScan() { holdScan = false; scanCool = Date.now() + 2500; }
+function onCode(t) {
+  if (holdScan || (t === lastScan && Date.now() < scanCool)) return;
+  holdScan = true;
+  lastScan = t;
+  beep();
+  if (navigator.vibrate) navigator.vibrate(60);
+  if (scanMode === 'cad') { cadOnCode(t); return; }
+  const k = resolve(t);
+  if (k) { say(''); askQty(k); }
+  else { setAddOpen(true); $('code').value = t; fill(); $('qty').focus(); }
+}
+async function toggleCam(mode) {
+  audio();
+  if (scanner) { const same = scanMode === mode; await stopScan(); if (same) return; }
+  scanMode = mode;
+  const rid2 = mode === 'cad' ? 'cadReader' : 'reader', out = mode === 'cad' ? $('cadInfo') : $('msg');
+  if (typeof Html5Qrcode === 'undefined') { out.textContent = 'No cargó el lector. Revisa tu conexión a internet.'; return; }
+  $(rid2).hidden = false;
+  const F = Html5QrcodeSupportedFormats;
+  scanner = new Html5Qrcode(rid2, {
+    formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39],
+    experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+    verbose: false
+  });
+  try {
+    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 140 } }, onCode, () => {});
+    out.textContent = 'Apunta al código de barras. La cámara sigue abierta hasta que vuelvas a tocar el botón.';
+  } catch (e) {
+    scanner = null; $(rid2).hidden = true;
+    out.textContent = 'No pude abrir la cámara. Revisa el permiso del navegador y que la página use https.';
+  }
+}
+$('camBtn').addEventListener('click', () => toggleCam('inv'));
+$('cadCam').addEventListener('click', () => toggleCam('cad'));
+
+/* Recuadros plegables: se abren al escanear y se cierran al agregar */
+function setAddOpen(o) { $('addBody').hidden = !o; $('addToggle').setAttribute('aria-expanded', o); $('addArrow').textContent = o ? '▴' : '▾'; }
+function setCadOpen(o) { $('cadBody').hidden = !o; $('cadToggle').setAttribute('aria-expanded', o); $('cadArrow').textContent = o ? '▴' : '▾'; }
+$('addToggle').addEventListener('click', () => setAddOpen($('addBody').hidden));
+$('cadToggle').addEventListener('click', () => setCadOpen($('cadBody').hidden));
+
+/* Pestañas */
+function showTab(t) {
+  $('viewInv').hidden = t !== 'inv'; $('viewCad').hidden = t !== 'cad';
+  $('tabInv').classList.toggle('on', t === 'inv'); $('tabCad').classList.toggle('on', t === 'cad');
+  stopScan();
+  if (t === 'cad') renderCad();
+}
+$('tabInv').addEventListener('click', () => showTab('inv'));
+$('tabCad').addEventListener('click', () => showTab('cad'));
+
+/* Caducidades: cada producto puede tener varias fechas (lotes) en items[código].x */
+const rid = () => Math.random().toString(36).slice(2, 8);
+const daysTo = d => Math.round((Date.parse(d + 'T00:00:00') - Date.parse(today() + 'T00:00:00')) / 86400000);
+const stOf = n => (n < 0 ? 'venc' : n === 0 ? 'hoy' : n <= 7 ? 'sem' : 'des');
+const fdate = d => {
+  const x = new Date(d + 'T00:00:00'), r = x.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace('.', '');
+  return x.getFullYear() === new Date().getFullYear() ? r : r + ' ' + x.getFullYear();
+};
+const badgeTxt = n => (n < 0 ? `Vencido hace ${-n} ${n === -1 ? 'día' : 'días'}` : n === 0 ? 'Vence hoy' : n === 1 ? 'Mañana' : `En ${n} días`);
+const CAD_M = [['venc', 'Vencidos', 'r'], ['hoy', 'Vencen hoy', 'r'], ['sem', 'Próximos 7 días', 'a'], ['des', 'Después', 'g']];
+let cadSt = '', cdFor = null;
+
+function allLots() {
+  const out = [];
+  Object.keys(items).forEach(c => (items[c].x || []).forEach(l => out.push({ c, l, n: daysTo(l.d) })));
+  return out;
+}
+function mergeLots(it) {
+  const m = {};
+  (it.x || []).forEach(l => { if (!m[l.d]) m[l.d] = { ...l }; else if (l.q != null) m[l.d].q = (m[l.d].q || 0) + l.q; });
+  it.x = Object.values(m);
+}
+function renderCad() {
+  const lots = allLots(), cnt = { venc: 0, hoy: 0, sem: 0, des: 0 };
+  lots.forEach(o => cnt[stOf(o.n)]++);
+  const urgent = cnt.venc + cnt.hoy;
+  $('cadBadge').hidden = !urgent; $('cadBadge').textContent = urgent;
+  $('cadMetrics').innerHTML = CAD_M.map(([k, t, cl]) => `<button class="met${cadSt === k ? ' on' : ''}" data-st="${k}"><small>${t}</small><b class="${cl}">${cnt[k]}</b></button>`).join('');
+  const fg = $('cadFg').value;
+  const rows = lots.filter(o => (!cadSt || stOf(o.n) === cadSt) && (!fg || grpOf(o.c) === (fg === '__none' ? '' : fg)))
+    .sort((a, b) => a.l.d.localeCompare(b.l.d) || cmp(items[a.c].name, items[b.c].name));
+  $('cadSum').textContent = `${rows.length} ${rows.length === 1 ? 'caducidad' : 'caducidades'}` + (cadSt ? ' · ' + CAD_M.find(m => m[0] === cadSt)[1].toLowerCase() : '');
+  $('cadList').innerHTML = rows.length ? rows.map(o => {
+    const it = items[o.c], st = stOf(o.n), cl = st === 'venc' || st === 'hoy' ? 'r' : st === 'sem' ? 'a' : 'g';
+    const q = o.l.q != null ? `${o.l.q} ${o.l.q === 1 ? 'pza' : 'pzs'} · ` : '';
+    return `<div class="lot" data-c="${esc(o.c)}" data-l="${esc(o.l.id)}"><div class="top"><div><b>${esc(it.name)}</b><small>${q}${esc(gname(grpOf(o.c)) || 'Sin grupo')} · ${fdate(o.l.d)}</small></div><span class="st ${cl}">${badgeTxt(o.n)}</span></div><div class="acts"><button data-a="ret">Retirado</button><button data-a="edit">Cambiar fecha</button></div></div>`;
+  }).join('') : `<p class="empty">${lots.length ? 'Sin resultados.' : 'Aún no hay caducidades. Escanea un producto y elige su fecha.'}</p>`;
+}
+$('cadMetrics').addEventListener('click', e => {
+  const b = e.target.closest('[data-st]');
+  if (!b) return;
+  cadSt = cadSt === b.dataset.st ? '' : b.dataset.st;
+  renderCad();
+});
+$('cadFg').addEventListener('change', renderCad);
+$('cadList').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  const row = b.closest('.lot'), c = row.dataset.c, id = row.dataset.l, it = items[c];
+  const l = it && (it.x || []).find(x => x.id === id);
+  if (!l) return;
+  if (b.dataset.a === 'ret') {
+    if (!confirm(`¿Marcar como retirado "${it.name}" (${fdate(l.d)})? Se quita de esta lista.`)) return;
+    it.x = it.x.filter(x => x.id !== id);
+    save();
+  } else {
+    cdFor = { c, id };
+    $('cdName').textContent = it.name;
+    $('cdDate').value = l.d;
+    $('cdQty').value = l.q == null ? '' : l.q;
+    $('cd').showModal();
+  }
+});
+$('cdNo').addEventListener('click', () => $('cd').close());
+$('cdOk').addEventListener('click', () => {
+  const it = cdFor && items[cdFor.c], l = it && (it.x || []).find(x => x.id === cdFor.id);
+  const d = $('cdDate').value;
+  if (!l || !/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('cdDate').focus(); return; }
+  const qv = parseInt($('cdQty').value, 10);
+  l.d = d; l.q = isNaN(qv) || qv < 1 ? null : qv;
+  mergeLots(it);
+  $('cd').close();
+  save();
+});
+
+function cadOnCode(t) { setCadOpen(true); $('cadCode').value = t; cadFill(); }
+async function cadFill() {
+  const code = $('cadCode').value.trim();
+  if (!code) return;
+  const k = resolve(code);
+  if (k) {
+    $('cadDesc').value = items[k].name === NONAME ? '' : items[k].name;
+    $('cadGrp').value = grpOf(k);
+    const g = gname(grpOf(k));
+    $('cadInfo').textContent = `Reconocido en tu inventario${g ? ' · ' + g : ''}. Elige la fecha de caducidad.`;
+    return;
+  }
+  $('cadDesc').value = ''; $('cadGrp').value = '';
+  $('cadInfo').textContent = 'Producto nuevo: escribe la descripción y elige la fecha.';
+  if (navigator.onLine === false) return;
+  const n = await lookup(code, true);
+  if (n && $('cadCode').value.trim() === code && !$('cadDesc').value.trim()) {
+    $('cadDesc').value = n; $('cadGrp').value = guess(n);
+    $('cadInfo').textContent = 'Descripción encontrada en internet. Elige la fecha de caducidad.';
+  }
+}
+function cadAdd() {
+  let code = $('cadCode').value.trim();
+  if (!code) { $('cadInfo').textContent = 'Escribe o escanea un código.'; return; }
+  const d = $('cadDate').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('cadInfo').textContent = 'Elige la fecha de caducidad.'; return; }
+  const qv = parseInt($('cadQty').value, 10), q = isNaN(qv) || qv < 1 ? null : qv;
+  const name = $('cadDesc').value.trim();
+  code = resolve(code) || code;
+  let it = items[code];
+  if (!it) {
+    it = items[code] = { name: name || NONAME, brand: '', qty: 0, g: $('cadGrp').value || guess(name), t: Date.now(), x: [] };
+    if (!name) lookup(code, true).then(dn => { if (dn && items[code] && items[code].name === NONAME) { items[code].name = dn; if (!items[code].g) items[code].g = guess(dn); save(); } });
+  } else {
+    if (name && it.name === NONAME) it.name = name;
+    if ($('cadGrp').value && !it.g) it.g = $('cadGrp').value;
+  }
+  it.x = [...(it.x || []), { id: rid(), d, q }];
+  mergeLots(it);
+  save();
+  $('cadInfo').textContent = `${it.name} · caduca ${fdate(d)}`;
+  $('cadCode').value = ''; $('cadDesc').value = ''; $('cadGrp').value = ''; $('cadDate').value = ''; $('cadQty').value = '';
+  setCadOpen(false);
+  releaseScan();
+  if (scanner && document.activeElement) document.activeElement.blur();
+}
+$('cadAddBtn').addEventListener('click', cadAdd);
+$('cadCode').addEventListener('change', cadFill);
+$('cadCode').addEventListener('input', () => { if (!$('cadCode').value.trim()) releaseScan(); });
+$('cadCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('cadDate').focus(); } });
+$('cadDesc').addEventListener('change', () => { if (!$('cadGrp').value) $('cadGrp').value = guess($('cadDesc').value); });
+
+$('cadIcs').addEventListener('click', () => {
+  const t0 = today(), by = {};
+  allLots().filter(o => o.l.d >= t0).forEach(o => { (by[o.l.d] = by[o.l.d] || []).push(o); });
+  const ds = Object.keys(by).sort();
+  if (!ds.length) { $('cadInfo').textContent = 'No hay fechas por vencer para el calendario.'; return; }
+  const ic = v => String(v).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\r?\n/g, '\\n');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Inventarios//Caducidades//ES', 'CALSCALE:GREGORIAN'];
+  ds.forEach(d => {
+    const end = new Date(d + 'T00:00:00');
+    end.setDate(end.getDate() + 1);
+    const list = by[d].map(o => '• ' + items[o.c].name + (o.l.q != null ? ' (' + o.l.q + ' pzs)' : ''));
+    L.push('BEGIN:VEVENT', `UID:cad-${d}@inventarios`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d.replace(/-/g, '')}`,
+      `DTEND;VALUE=DATE:${end.toLocaleDateString('sv-SE').replace(/-/g, '')}`,
+      `SUMMARY:${ic('Caducan ' + by[d].length + (by[d].length === 1 ? ' producto' : ' productos'))}`,
+      `DESCRIPTION:${ic(list.join('\n'))}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Caducidades', 'TRIGGER:PT8H', 'END:VALARM', 'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  saveFile(`caducidades-${t0}.ics`, L.join('\r\n'), 'text/calendar;charset=utf-8');
+  $('cadInfo').textContent = `Calendario descargado: ${ds.length} ${ds.length === 1 ? 'fecha' : 'fechas'}. Ábrelo para agregarlo a tu calendario.`;
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+refreshGroupUI();
+if (SYNC) startSync();
+</script>
+</body>
+</html>

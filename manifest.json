@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Inventari V3",
+  "short_name": "Inventari",
+  "description": "Aplicación de inventario y conteo de productos.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A1020",
+  "theme_color": "#1A6BFF",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
